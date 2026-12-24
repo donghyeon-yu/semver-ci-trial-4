@@ -1,6 +1,7 @@
 export interface Options {
   loose?: boolean;
   includePrerelease?: boolean;
+  ignoreCase?: boolean;
   rtl?: boolean;
 }
 
