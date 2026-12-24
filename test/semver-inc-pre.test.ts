@@ -51,6 +51,7 @@ test("A base that is not a whole number throws and changes nothing", () => {
   assert.throws(() => v.inc("prerelease", "beta", 9007199254740991), { name: "Error", message: "invalid identifier base: 9007199254740991" });
   assert.deepEqual(v.version, "1.0.0");
   assert.deepEqual(v.inc("minor", "beta", "one").version, "1.1.0");
+});
 
 test("A function of its own raises the prerelease of a version", () => {
   const v = new SemVer("1.2.3-beta.4");
