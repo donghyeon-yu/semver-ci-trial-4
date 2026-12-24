@@ -44,4 +44,6 @@ export const FLAG_INCLUDE_PRERELEASE = 0b001;
 
 export const FLAG_LOOSE = 0b010;
 
-export const FLAG_INCLUDE_BUILD = 0b100;
+export const FLAG_IGNORE_CASE = 0b100;
+
+export const FLAG_INCLUDE_BUILD = 0b1000;

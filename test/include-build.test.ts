@@ -37,6 +37,8 @@ test("Versions that differ in build metadata only are ordered by it", () => {
   assert.deepEqual(eq("1.4.0+7", "1.4.0+8", options), false);
   assert.deepEqual(eq("1.4.0+7", "1.4.0+8"), true);
   assert.deepEqual(new SemVer("1.4.0", options).compare(new SemVer("1.4.0+7")), -1);
+  assert.deepEqual(eq("1.4.0+A", "1.4.0+a", { includeBuild: true, ignoreCase: true }), true);
+  assert.deepEqual(eq("1.4.0+A", "1.4.0+b", { includeBuild: true, ignoreCase: true }), false);
 });
 
 test("An increment and a truncation drop the build metadata", () => {
@@ -69,6 +71,8 @@ test("A range admits builds by their order", () => {
   assert.deepEqual(satisfies(new SemVer("1.4.0+6"), ">= 1.4.0+7 <2", options), false);
   assert.deepEqual(new Range("^1.4.0+5 !=1.4.0+7", options).range, ">=1.4.0+5 <1.4.0+7||>1.4.0+7 <2.0.0-0");
   assert.deepEqual(new Range("1.4.0+7 !=1.4.0+7 || 1.4.0+8 !=1.4.0+7", options).range, "1.4.0+8");
+  assert.deepEqual(satisfies("1.4.0+a", "^1.0.0 !=1.4.0+A", { includeBuild: true, ignoreCase: true }), false);
+  assert.deepEqual(satisfies("1.4.0+a", "^1.0.0 !=1.4.0+A", options), true);
   assert.deepEqual(new Range("!=1.4+7", options).range, "<1.4.0-0||>=1.5.0");
   assert.deepEqual(new Range("!=1.4.x+7", options).range, "<1.4.0-0||>=1.5.0");
   assert.deepEqual(new Range(">= 1.4.0+7, < 1.5.0+2", options).range, ">=1.4.0+7 <1.5.0+2");

@@ -1,4 +1,5 @@
 import { MAX_LENGTH, MAX_SAFE_INTEGER } from "semver/internal/constants";
+import { foldCase } from "semver/internal/fold-case";
 import { compareIdentifiers } from "semver/internal/identifiers";
 import { incrementPrerelease } from "semver/internal/increment-prerelease";
 import { incrementRelease } from "semver/internal/increment-release";
@@ -14,6 +15,7 @@ export class SemVer {
   declare options: Options;
   declare loose: boolean;
   declare includePrerelease: boolean;
+  declare ignoreCase: boolean;
   declare includeBuild: boolean;
   declare raw: string;
   declare major: number;
@@ -30,6 +32,7 @@ export class SemVer {
       if (
         version.loose === !!parsedOptions.loose &&
         version.includePrerelease === !!parsedOptions.includePrerelease &&
+        version.ignoreCase === !!parsedOptions.ignoreCase &&
         version.includeBuild === !!parsedOptions.includeBuild
       ) {
         return version;
@@ -49,6 +52,7 @@ export class SemVer {
     this.options = parsedOptions;
     this.loose = !!parsedOptions.loose;
     this.includePrerelease = !!parsedOptions.includePrerelease;
+    this.ignoreCase = !!parsedOptions.ignoreCase;
     this.includeBuild = !!parsedOptions.includeBuild;
 
     const m = version.trim().match(parsedOptions.loose ? re[t.LOOSE] : re[t.FULL]);
@@ -167,8 +171,8 @@ export class SemVer {
     }
 
     for (let i = 0; ; i++) {
-      const a = this.prerelease[i];
-      const b = other.prerelease[i];
+      const a = foldCase(this.prerelease[i], this.ignoreCase);
+      const b = foldCase(other.prerelease[i], this.ignoreCase);
       if (a === undefined && b === undefined) {
         return 0;
       } else if (b === undefined) {
@@ -189,8 +193,8 @@ export class SemVer {
     }
 
     for (let i = 0; ; i++) {
-      const a = this.build[i];
-      const b = other.build[i];
+      const a = foldCase(this.build[i], this.ignoreCase);
+      const b = foldCase(other.build[i], this.ignoreCase);
       if (a === undefined && b === undefined) {
         return 0;
       } else if (b === undefined) {

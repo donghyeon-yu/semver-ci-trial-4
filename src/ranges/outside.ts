@@ -13,6 +13,7 @@ const { ANY } = Comparator;
 export const outside = (version: SemVer | string, range: Range | string, hilo: string, options?: OptionsOrLoose) => {
   version = new SemVer(version, options);
   range = new Range(range, options);
+  const { ignoreCase, includeBuild } = version;
 
   let gtfn, ltefn, ltfn, comp, ecomp;
   switch (hilo) {
@@ -61,9 +62,9 @@ export const outside = (version: SemVer | string, range: Range | string, hilo: s
       return false;
     }
 
-    if ((!low.operator || low.operator === comp) && ltefn(version, low.semver, options)) {
+    if ((!low.operator || low.operator === comp) && ltefn(version, low.semver, { ignoreCase, includeBuild })) {
       return false;
-    } else if (low.operator === ecomp && ltfn(version, low.semver, options)) {
+    } else if (low.operator === ecomp && ltfn(version, low.semver, { ignoreCase, includeBuild })) {
       return false;
     }
   }

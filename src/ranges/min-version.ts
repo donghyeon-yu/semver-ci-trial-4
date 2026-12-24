@@ -5,15 +5,14 @@ import type { OptionsOrLoose } from "semver/internal/parse-options";
 
 export const minVersion = (range: Range | string, loose?: OptionsOrLoose) => {
   range = new Range(range, loose);
+  const { ignoreCase, includeBuild } = range;
 
-  const options = { includeBuild: range.includeBuild };
-
-  let minver = new SemVer("0.0.0", options);
+  let minver = new SemVer("0.0.0", { includeBuild });
   if (range.test(minver)) {
     return minver;
   }
 
-  minver = new SemVer("0.0.0-0", options);
+  minver = new SemVer("0.0.0-0", { includeBuild });
   if (range.test(minver)) {
     return minver;
   }
@@ -24,7 +23,7 @@ export const minVersion = (range: Range | string, loose?: OptionsOrLoose) => {
 
     let setMin = null;
     comparators.forEach((comparator) => {
-      const compver = new SemVer(comparator.semver.version, options);
+      const compver = new SemVer(comparator.semver.version, { includeBuild });
       switch (comparator.operator) {
         case ">":
           if (compver.includeBuild) {
@@ -37,7 +36,7 @@ export const minVersion = (range: Range | string, loose?: OptionsOrLoose) => {
           compver.raw = compver.format();
         case "":
         case ">=":
-          if (!setMin || gt(compver, setMin, options)) {
+          if (!setMin || gt(compver, setMin, { ignoreCase, includeBuild })) {
             setMin = compver;
           }
           break;
@@ -48,7 +47,7 @@ export const minVersion = (range: Range | string, loose?: OptionsOrLoose) => {
           throw new Error(`Unexpected operation: ${comparator.operator}`);
       }
     });
-    if (setMin && (!minver || gt(minver, setMin, options))) {
+    if (setMin && (!minver || gt(minver, setMin, { ignoreCase, includeBuild }))) {
       minver = setMin;
     }
   }
