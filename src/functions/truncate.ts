@@ -24,6 +24,7 @@ const doTruncation = (version: SemVer, truncation: string) => {
   }
 
   version.prerelease = [];
+  version.build = [];
 
   switch (truncation) {
     case "major":
