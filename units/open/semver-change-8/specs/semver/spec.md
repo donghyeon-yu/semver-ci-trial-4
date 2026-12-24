@@ -43,7 +43,7 @@
 
 ### Requirement: A prerelease is incremented
 
-With `premajor`, `preminor` and `prepatch`, `inc` removes the prerelease, raises the version as `major`, `minor` and `patch` raise a version without a prerelease, and then increments as `pre` does. With `prerelease`, it raises the patch number as `patch` does when there is no prerelease, and then increments as `pre` does. With `pre`, where the base is the number that `identifierBase` gives, a number or a text of digits, and `0` when it is `undefined` or `false`: a version without a prerelease gets the prerelease `[base]`; otherwise the last identifier that is a number goes up by one, or to the base when that is higher, and when there is none, the base is added at the end. Then, when the identifier is given and not empty, the prerelease becomes `[identifier, base]`, or `[identifier]` when `identifierBase` is `false`, unless the prerelease starts with the identifiers of `identifier`, split at `.` and each equal by `compareIdentifiers`, and `Number` of the identifier after them is not `NaN`. Before it changes anything, `inc` with a release type that starts with `pre` throws an `Error` with the message `invalid increment argument: identifier is empty` when the identifier is empty and `identifierBase` is `false`, `invalid identifier: <identifier>` when the identifier is not empty and `-` followed by it is not a prerelease as the version reads one in its mode, and `invalid identifier base: <identifierBase>` when `identifierBase` is neither `undefined` nor `false` and is not a whole number, `0` or more and less than `MAX_SAFE_INTEGER`, written in digits only. With `pre` and `identifierBase` `false`, a version whose prerelease has no number and is written as the identifier throws `invalid increment argument: identifier already exists`.
+With `premajor`, `preminor` and `prepatch`, `inc` removes the prerelease, raises the version as `major`, `minor` and `patch` raise a version without a prerelease, and then increments as `pre` does. With `prerelease`, it raises the patch number as `patch` does when there is no prerelease, and then increments as `pre` does. With `pre`, where the base is the number that `identifierBase` gives, a number or a text of digits, and `0` when it is `undefined` or `false`: a version without a prerelease gets the prerelease `[base]`; otherwise the last identifier that is a number goes up by one, or to the base when that is higher, and when there is none, the base is added at the end. Then, when the identifier is given and not empty, the prerelease becomes `[identifier, base]`, or `[identifier]` when `identifierBase` is `false`, unless the prerelease starts with the identifiers of `identifier`, split at `.` and each equal by `compareIdentifiers`, and `Number` of the identifier after them is not `NaN`. Before it changes anything, `inc` with a release type that starts with `pre` throws an `Error` with the message `invalid increment argument: identifier is empty` when the identifier is empty and `identifierBase` is `false`, `invalid identifier: <identifier>` when the identifier is not empty and `-` followed by it is not a prerelease as the version reads one in its mode, and `invalid identifier base: <identifierBase>` when `identifierBase` is neither `undefined` nor `false` and is not a whole number, `0` or more and less than `MAX_SAFE_INTEGER`, written in digits only. With `pre` and `identifierBase` `false`, a version whose prerelease has no number and is written as the identifier throws `invalid increment argument: identifier already exists`. `incrementPrerelease(version, identifier, identifierBase)` of `semver/internal/increment-prerelease` makes the change of `pre` to the prerelease of a `SemVer`, and throws when the identifier already exists and for a wrong `identifierBase` as `inc` does, before it changes anything; it does not check the identifier otherwise, leaves the numbers, `version`, `raw` and `build` as they are, and returns nothing. `inc` calls it for each release type of this requirement.
 
 #### Scenario: A prerelease is added or raised
 
@@ -74,6 +74,26 @@ With `premajor`, `preminor` and `prepatch`, `inc` removes the prerelease, raises
 
 - **WHEN** after `const v = new SemVer("1.0.0");`, `v.inc("premajor", "beta", -1)`, `v.inc("prerelease", "beta", 1.5)`, `v.inc("prerelease", "beta", "one")`, `v.inc("prerelease", "beta", 9007199254740991)`, `v.version` and `v.inc("minor", "beta", "one").version` are evaluated in this order
 - **THEN** they give a thrown `Error` with the message `"invalid identifier base: -1"`, a thrown `Error` with the message `"invalid identifier base: 1.5"`, a thrown `Error` with the message `"invalid identifier base: one"`, a thrown `Error` with the message `"invalid identifier base: 9007199254740991"`, `"1.0.0"` and `"1.1.0"`
+
+#### Scenario: A function of its own raises the prerelease of a version
+
+- **WHEN** after `const v = new SemVer("1.2.3-beta.4");`, `incrementPrerelease(v)`, `v.prerelease`, `[v.version, v.raw]` and `v.format()` are evaluated in this order
+- **THEN** they give `undefined`, `["beta", 5]`, `["1.2.3-beta.4", "1.2.3-beta.4"]` and `"1.2.3-beta.5"`
+
+#### Scenario: A function of its own names a prerelease
+
+- **WHEN** after `const v = new SemVer("1.2.3-beta.4"); const w = new SemVer("1.2.3"); incrementPrerelease(v, "rc", "1"); incrementPrerelease(w, "rc", false);`, `v.format()` and `w.format()` are evaluated in this order
+- **THEN** they give `"1.2.3-rc.1"` and `"1.2.3-rc"`
+
+#### Scenario: The function for prereleases leaves the check of an identifier to an increment
+
+- **WHEN** after `const v = new SemVer("1.2.3"); incrementPrerelease(v, "hot/mess");`, `v.prerelease` and `incrementPrerelease(new SemVer("1.2.3-dev"), "dev", false)` are evaluated in this order
+- **THEN** they give `["hot/mess", 0]` and a thrown `Error` with the message `"invalid increment argument: identifier already exists"`
+
+#### Scenario: The function for prereleases reads the base itself
+
+- **WHEN** after `const v = new SemVer("1.2.3-beta.4");`, `incrementPrerelease(v, "beta", "one")`, `v.prerelease`, `incrementPrerelease(v, "beta", 42)` and `v.prerelease` are evaluated in this order
+- **THEN** they give a thrown `Error` with the message `"invalid identifier base: one"`, `["beta", 4]`, `undefined` and `["beta", 42]`
 
 ### Requirement: A version text is incremented
 

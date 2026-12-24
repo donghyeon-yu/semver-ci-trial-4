@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SemVer } from "semver/classes/semver";
+import { incrementPrerelease } from "semver/internal/increment-prerelease";
 
 test("A prerelease is added or raised", () => {
   assert.deepEqual(new SemVer("1.2.3").inc("premajor").version, "2.0.0-0");
@@ -50,4 +51,35 @@ test("A base that is not a whole number throws and changes nothing", () => {
   assert.throws(() => v.inc("prerelease", "beta", 9007199254740991), { name: "Error", message: "invalid identifier base: 9007199254740991" });
   assert.deepEqual(v.version, "1.0.0");
   assert.deepEqual(v.inc("minor", "beta", "one").version, "1.1.0");
+
+test("A function of its own raises the prerelease of a version", () => {
+  const v = new SemVer("1.2.3-beta.4");
+  assert.deepEqual(incrementPrerelease(v), undefined);
+  assert.deepEqual(v.prerelease, ["beta", 5]);
+  assert.deepEqual([v.version, v.raw], ["1.2.3-beta.4", "1.2.3-beta.4"]);
+  assert.deepEqual(v.format(), "1.2.3-beta.5");
+});
+
+test("A function of its own names a prerelease", () => {
+  const v = new SemVer("1.2.3-beta.4");
+  const w = new SemVer("1.2.3");
+  incrementPrerelease(v, "rc", "1");
+  incrementPrerelease(w, "rc", false);
+  assert.deepEqual(v.format(), "1.2.3-rc.1");
+  assert.deepEqual(w.format(), "1.2.3-rc");
+});
+
+test("The function for prereleases leaves the check of an identifier to an increment", () => {
+  const v = new SemVer("1.2.3");
+  incrementPrerelease(v, "hot/mess");
+  assert.deepEqual(v.prerelease, ["hot/mess", 0]);
+  assert.throws(() => incrementPrerelease(new SemVer("1.2.3-dev"), "dev", false), { name: "Error", message: "invalid increment argument: identifier already exists" });
+});
+
+test("The function for prereleases reads the base itself", () => {
+  const v = new SemVer("1.2.3-beta.4");
+  assert.throws(() => incrementPrerelease(v, "beta", "one"), { name: "Error", message: "invalid identifier base: one" });
+  assert.deepEqual(v.prerelease, ["beta", 4]);
+  assert.deepEqual(incrementPrerelease(v, "beta", 42), undefined);
+  assert.deepEqual(v.prerelease, ["beta", 42]);
 });
