@@ -41,7 +41,7 @@
 
 ### Requirement: Options are read from an object or from a flag
 
-`parseOptions(options)` of `semver/internal/parse-options` returns an empty object for a value that is falsy, the object `{ loose: true }` for any other value whose `typeof` is not `"object"`, and the value itself otherwise. Of the options, `loose` lets versions and ranges be written loosely, `includePrerelease` lets ranges admit prereleases and `ignoreCase` lets letters compare without their case, as the requirements below say.
+`parseOptions(options)` of `semver/internal/parse-options` returns an empty object for a value that is falsy, the object `{ loose: true }` for any other value whose `typeof` is not `"object"`, and the value itself otherwise. Of the options, `loose` lets versions and ranges be written loosely, `includePrerelease` lets ranges admit prereleases, `ignoreCase` lets letters compare without their case and `includeBuild` lets build metadata count, as the requirements below say.
 
 #### Scenario: A falsy value gives empty options
 
@@ -55,12 +55,12 @@
 
 ### Requirement: The regular expressions of versions and ranges are named
 
-`semver/internal/re` exports `t`, an object that maps each of the names NUMERICIDENTIFIER, NUMERICIDENTIFIERLOOSE, NONNUMERICIDENTIFIER, MAINVERSION, MAINVERSIONLOOSE, PRERELEASEIDENTIFIER, PRERELEASEIDENTIFIERLOOSE, PRERELEASE, PRERELEASELOOSE, BUILDIDENTIFIER, BUILD, FULLPLAIN, FULL, LOOSEPLAIN, LOOSE, GTLT, XRANGEIDENTIFIERLOOSE, XRANGEIDENTIFIER, XRANGEPLAIN, XRANGEPLAINLOOSE, XRANGE, XRANGELOOSE, COERCEPLAIN, COERCE, COERCEFULL, COERCERTL, COERCERTLFULL, LONETILDE, TILDETRIM, TILDE, TILDELOOSE, LONECARET, CARETTRIM, CARET, CARETLOOSE, COMPARATORLOOSE, COMPARATOR, COMPARATORTRIM, HYPHENRANGE, HYPHENRANGELOOSE, STAR, GTE0, GTE0PRE, EXCLUSION, EXCLUSIONLOOSE and COMMA, in this order, to the numbers from `0` to `45`; `re`, an array that holds a regular expression at each of those numbers; and `src`, an array that holds at each number the source text of the regular expression of `re` there. The expressions of COERCERTL, COERCERTLFULL, TILDETRIM, CARETTRIM, COMPARATORTRIM, EXCLUSION, EXCLUSIONLOOSE and COMMA have the flag `g`, and the others no flag. `re[t.FULL]` matches a whole text in the form of a version that `SemVer` reads in strict mode, and `re[t.LOOSE]` one in loose mode, the limits of length and size aside; groups 1 to 5 of either capture the major, minor and patch numbers, the prerelease and the build metadata. `re[t.EXCLUSION]` matches each `!=` with the partial version after it in a part of a range in strict mode, and `re[t.EXCLUSIONLOOSE]` in loose mode, each with the whitespace character before it; groups 1 to 5 of either capture the parts of the partial version, its prerelease and its build metadata. `re[t.COMMA]` matches a comma between two characters that are neither whitespace nor a comma, with the whitespace around it and the character before it, which group 1 captures.
+`semver/internal/re` exports `t`, an object that maps each of the names NUMERICIDENTIFIER, NUMERICIDENTIFIERLOOSE, NONNUMERICIDENTIFIER, MAINVERSION, MAINVERSIONLOOSE, PRERELEASEIDENTIFIER, PRERELEASEIDENTIFIERLOOSE, PRERELEASE, PRERELEASELOOSE, BUILDIDENTIFIER, BUILD, FULLPLAIN, FULL, LOOSEPLAIN, LOOSE, GTLT, XRANGEIDENTIFIERLOOSE, XRANGEIDENTIFIER, XRANGEPLAIN, XRANGEPLAINLOOSE, XRANGE, XRANGELOOSE, COERCEPLAIN, COERCE, COERCEFULL, COERCERTL, COERCERTLFULL, LONETILDE, TILDETRIM, TILDE, TILDELOOSE, LONECARET, CARETTRIM, CARET, CARETLOOSE, COMPARATORLOOSE, COMPARATOR, COMPARATORTRIM, HYPHENRANGE, HYPHENRANGELOOSE, STAR, GTE0, GTE0PRE, EXCLUSION, EXCLUSIONLOOSE, COMMA, PRERELEASEWILDCARD and PRERELEASEWILDCARDLOOSE, in this order, to the numbers from `0` to `47`; `re`, an array that holds a regular expression at each of those numbers; and `src`, an array that holds at each number the source text of the regular expression of `re` there. The expressions of COERCERTL, COERCERTLFULL, TILDETRIM, CARETTRIM, COMPARATORTRIM, EXCLUSION, EXCLUSIONLOOSE and COMMA have the flag `g`, and the others no flag. `re[t.FULL]` matches a whole text in the form of a version that `SemVer` reads in strict mode, and `re[t.LOOSE]` one in loose mode, the limits of length and size aside; groups 1 to 5 of either capture the major, minor and patch numbers, the prerelease and the build metadata. `re[t.EXCLUSION]` matches each `!=` with the partial version after it in a part of a range in strict mode, and `re[t.EXCLUSIONLOOSE]` in loose mode, each with the whitespace character before it; groups 1 to 5 of either capture the parts of the partial version, its prerelease and its build metadata. `re[t.COMMA]` matches a comma between two characters that are neither whitespace nor a comma, with the whitespace around it and the character before it, which group 1 captures. `re[t.PRERELEASEWILDCARD]` matches a whole comparator whose prerelease ends with a wildcard in strict mode, and `re[t.PRERELEASEWILDCARDLOOSE]` one in loose mode; group 1 of either captures the operator, group 2 the three numbers joined by `.`, and group 6 the identifiers before the `*`, each with the `.` after it.
 
 #### Scenario: Tokens number the regular expressions
 
 - **WHEN** `t` and `[re.length, src.length]` are evaluated in this order
-- **THEN** they give `{ NUMERICIDENTIFIER: 0, NUMERICIDENTIFIERLOOSE: 1, NONNUMERICIDENTIFIER: 2, MAINVERSION: 3, MAINVERSIONLOOSE: 4, PRERELEASEIDENTIFIER: 5, PRERELEASEIDENTIFIERLOOSE: 6, PRERELEASE: 7, PRERELEASELOOSE: 8, BUILDIDENTIFIER: 9, BUILD: 10, FULLPLAIN: 11, FULL: 12, LOOSEPLAIN: 13, LOOSE: 14, GTLT: 15, XRANGEIDENTIFIERLOOSE: 16, XRANGEIDENTIFIER: 17, XRANGEPLAIN: 18, XRANGEPLAINLOOSE: 19, XRANGE: 20, XRANGELOOSE: 21, COERCEPLAIN: 22, COERCE: 23, COERCEFULL: 24, COERCERTL: 25, COERCERTLFULL: 26, LONETILDE: 27, TILDETRIM: 28, TILDE: 29, TILDELOOSE: 30, LONECARET: 31, CARETTRIM: 32, CARET: 33, CARETLOOSE: 34, COMPARATORLOOSE: 35, COMPARATOR: 36, COMPARATORTRIM: 37, HYPHENRANGE: 38, HYPHENRANGELOOSE: 39, STAR: 40, GTE0: 41, GTE0PRE: 42, EXCLUSION: 43, EXCLUSIONLOOSE: 44, COMMA: 45 }` and `[46, 46]`
+- **THEN** they give `{ NUMERICIDENTIFIER: 0, NUMERICIDENTIFIERLOOSE: 1, NONNUMERICIDENTIFIER: 2, MAINVERSION: 3, MAINVERSIONLOOSE: 4, PRERELEASEIDENTIFIER: 5, PRERELEASEIDENTIFIERLOOSE: 6, PRERELEASE: 7, PRERELEASELOOSE: 8, BUILDIDENTIFIER: 9, BUILD: 10, FULLPLAIN: 11, FULL: 12, LOOSEPLAIN: 13, LOOSE: 14, GTLT: 15, XRANGEIDENTIFIERLOOSE: 16, XRANGEIDENTIFIER: 17, XRANGEPLAIN: 18, XRANGEPLAINLOOSE: 19, XRANGE: 20, XRANGELOOSE: 21, COERCEPLAIN: 22, COERCE: 23, COERCEFULL: 24, COERCERTL: 25, COERCERTLFULL: 26, LONETILDE: 27, TILDETRIM: 28, TILDE: 29, TILDELOOSE: 30, LONECARET: 31, CARETTRIM: 32, CARET: 33, CARETLOOSE: 34, COMPARATORLOOSE: 35, COMPARATOR: 36, COMPARATORTRIM: 37, HYPHENRANGE: 38, HYPHENRANGELOOSE: 39, STAR: 40, GTE0: 41, GTE0PRE: 42, EXCLUSION: 43, EXCLUSIONLOOSE: 44, COMMA: 45, PRERELEASEWILDCARD: 46, PRERELEASEWILDCARDLOOSE: 47 }` and `[48, 48]`
 
 #### Scenario: A version is matched and its parts captured
 
@@ -76,6 +76,11 @@
 
 - **WHEN** `">= 1.2.0, < 1.2.5,<2".match(re[t.COMMA])`, `">=1.2.0 , <2".replace(re[t.COMMA], "$1 ")` and `", 1.2.0,,1.3.0 ,".match(re[t.COMMA])` are evaluated in this order
 - **THEN** they give `["0, ", "5,"]`, `">=1.2.0 <2"` and `null`
+
+#### Scenario: A comparator with a prerelease wildcard is matched and its parts captured
+
+- **WHEN** after `const m = re[t.PRERELEASEWILDCARD].exec(">=v1.2.3-beta.1.*");`, `[m[1], m[2], m[6]]`, `re[t.PRERELEASEWILDCARD].exec("1.2.3-*")[6]`, `re[t.PRERELEASEWILDCARD].test("01.2.3-*")` and `re[t.PRERELEASEWILDCARDLOOSE].test("01.2.3-*")` are evaluated in this order
+- **THEN** they give `[">=", "1.2.3", "beta.1."]`, `""`, `false` and `true`
 
 ### Requirement: A cache keeps the entries used last
 
@@ -144,7 +149,7 @@ With the flag `loose`, `new SemVer` also reads a text that starts with any numbe
 
 ### Requirement: A SemVer is read from a SemVer
 
-`new SemVer(version, options)` with a `SemVer` as `version` returns that `SemVer` itself when its `loose`, `includePrerelease` and `ignoreCase` equal the three flags of the options, and otherwise reads its `version` with the options.
+`new SemVer(version, options)` with a `SemVer` as `version` returns that `SemVer` itself when its `loose`, `includePrerelease`, `ignoreCase` and `includeBuild` equal the four flags of the options, and otherwise reads its `version` with the options. When the options have `includeBuild` and the `SemVer` does not, `+` and its build identifiers joined by `.` are read after its `version`, if it has any.
 
 #### Scenario: A SemVer with the same flags is returned as it is
 
@@ -155,6 +160,11 @@ With the flag `loose`, `new SemVer` also reads a text that starts with any numbe
 
 - **WHEN** after `const v = new SemVer("1.2.3-RC"); const w = new SemVer(v, { ignoreCase: true });`, `w === v`, `[v.ignoreCase, w.ignoreCase]`, `new SemVer(w, { ignoreCase: true }) === w`, `w.compare("1.2.3-rc")` and `new SemVer(w).compare("1.2.3-rc")` are evaluated in this order
 - **THEN** they give `false`, `[false, true]`, `true`, `0` and `-1`
+
+#### Scenario: A SemVer is read again when the flag for build metadata differs
+
+- **WHEN** after `const v = new SemVer("1.2.3+7"); const w = new SemVer(v, { includeBuild: true });`, `w === v`, `w.version`, `new SemVer(w, { includeBuild: true }) === w`, `new SemVer(w, { includeBuild: true, loose: true }).version` and `new SemVer(w).version` are evaluated in this order
+- **THEN** they give `false`, `"1.2.3+7"`, `true`, `"1.2.3+7"` and `"1.2.3"`
 
 ### Requirement: Versions are ordered by precedence
 
@@ -531,6 +541,75 @@ A partial version is one to three parts joined by `.`, each `0`, digits that do 
 - **WHEN** `new Range(">1.2").range`, `new Range(">1").range`, `new Range("<=1.2").range`, `new Range(">=1.2", { includePrerelease: true }).range`, `new Range("<1").range`, `new Range(">*").range`, `new Range(">=*").range` and `new Range("x.1")` are evaluated in this order
 - **THEN** they give `">=1.3.0"`, `">=2.0.0"`, `"<1.3.0-0"`, `">=1.2.0-0"`, `"<1.0.0-0"`, `"<0.0.0-0"`, `""` and a thrown `TypeError` with the message `"Invalid comparator: x.1"`
 
+### Requirement: A wildcard in a prerelease stands for every prerelease with that beginning
+
+A comparator of a range that is an optional operator — `<`, `>`, `<=`, `>=`, `=`, `~`, `~>` or `^` — and a version whose prerelease ends with `*`, alone as in `1.2.3-*` or after identifiers as in `1.2.3-beta.*`, is rewritten before the other rewritings of a comparator. The version is written with any number of `v`, `=` and whitespace characters, its three numbers joined by `.`, `-`, and any number of prerelease identifiers, each followed by `.`, before the `*`; in loose mode its numbers and its identifiers of digits may start with `0`, and the `-` is needed as in strict mode. The lowest version that it stands for has `0` in place of the `*`, as `1.2.3-0` and `1.2.3-beta.0`. The first version past it is `1.2.3` when the `*` is alone, and otherwise the version without `.*` in which the last identifier is raised, one of digits by one and any other by a `-` at its end, as `1.2.3-rc.2` for `1.2.3-rc.1.*` and `1.2.3-beta-` for `1.2.3-beta.*`. With `=` or no operator, the comparator becomes `>=` with the lowest version and `<` with the first version past; `>=` and `<` stay, with the lowest version; `>` becomes `>=` and `<=` becomes `<`, with the first version past; and `~`, `~>` and `^` stay, with the lowest version, and are then rewritten as a tilde range and a caret range are. So `1.2.3-beta.*` admits neither `1.2.3-beta` nor `1.2.3`. `includePrerelease` changes none of these bounds. A part of two versions joined by ` - ` is no hyphen range when one of them has such a wildcard.
+
+#### Scenario: A wildcard after identifiers stands for what follows them
+
+- **WHEN** after `const r = new Range("2.0.0-beta.*");`, `r.range`, `r.test("2.0.0-beta.1")`, `r.test("2.0.0-beta.10.hotfix")`, `r.test("2.0.0-beta.x")`, `r.test("2.0.0-alpha.9")` and `r.test("2.0.0-rc.1")` are evaluated in this order
+- **THEN** they give `">=2.0.0-beta.0 <2.0.0-beta-"`, `true`, `true`, `true`, `false` and `false`
+
+#### Scenario: The beginning itself and the release are not in a wildcard
+
+- **WHEN** after `const r = new Range("2.0.0-beta.*");`, `r.test("2.0.0-beta")`, `r.test("2.0.0")`, `r.test("2.0.1-beta.1")`, `r.test("2.0.0-beta2")` and `r.test("2.0.0-betamax.1")` are evaluated in this order
+- **THEN** they give `false`, `false`, `false`, `false` and `false`
+
+#### Scenario: A wildcard alone stands for every prerelease of a version
+
+- **WHEN** after `const r = new Range("2.0.0-*");`, `r.range`, `r.test("2.0.0-0")`, `r.test("2.0.0-rc.1")`, `r.test("2.0.0")` and `r.test("2.0.1-rc.1")` are evaluated in this order
+- **THEN** they give `">=2.0.0-0 <2.0.0"`, `true`, `true`, `false` and `false`
+
+#### Scenario: A beginning that ends with a number goes on to the next number
+
+- **WHEN** after `const r = new Range("2.0.0-rc.9.*");`, `r.range`, `r.test("2.0.0-rc.9.1")`, `r.test("2.0.0-rc.9")`, `r.test("2.0.0-rc.10")` and `new Range("2.0.0-9.*").range` are evaluated in this order
+- **THEN** they give `">=2.0.0-rc.9.0 <2.0.0-rc.10"`, `true`, `false`, `false` and `">=2.0.0-9.0 <2.0.0-10"`
+
+#### Scenario: A comparison with a wildcard takes one of its ends
+
+- **WHEN** `new Range(">=2.0.0-beta.*").range`, `new Range(">2.0.0-beta.*").range`, `new Range("<2.0.0-beta.*").range`, `new Range("<=2.0.0-beta.*").range` and `new Range("=2.0.0-beta.*").range` are evaluated in this order
+- **THEN** they give `">=2.0.0-beta.0"`, `">=2.0.0-beta-"`, `"<2.0.0-beta.0"`, `"<2.0.0-beta-"` and `">=2.0.0-beta.0 <2.0.0-beta-"`
+
+#### Scenario: A comparison with a wildcard alone ends at the release
+
+- **WHEN** `new Range(">2.0.0-*").range`, `new Range("<=2.0.0-*").range`, `new Range("<2.0.0-*").range` and `new Range(">=2.0.0-*").range` are evaluated in this order
+- **THEN** they give `">=2.0.0"`, `"<2.0.0"`, `"<2.0.0-0"` and `">=2.0.0-0"`
+
+#### Scenario: A caret or a tilde starts at the lowest version of a wildcard
+
+- **WHEN** `new Range("^2.1.0-beta.*").range`, `new Range("~2.1.0-beta.*").range`, `new Range("~>2.1.0-*").range`, `new Range("^0.0.3-*").range` and `new Range("^2.1.0-beta.*").test("2.4.0")` are evaluated in this order
+- **THEN** they give `">=2.1.0-beta.0 <3.0.0-0"`, `">=2.1.0-beta.0 <2.2.0-0"`, `">=2.1.0-0 <2.2.0-0"`, `">=0.0.3-0 <0.0.4-0"` and `true`
+
+#### Scenario: A wildcard stands beside other comparators
+
+- **WHEN** `new Range("2.0.0-beta.* >=2.0.0-beta.4").range`, `new Range("2.0.0-beta.*||^2.0.0").range`, `new Range("2.0.0-beta.* >=2.0.0-beta.4").test("2.0.0-beta.3")` and `new Range("2.0.0-beta.*||^2.0.0").test("2.3.0")` are evaluated in this order
+- **THEN** they give `">=2.0.0-beta.0 <2.0.0-beta- >=2.0.0-beta.4"`, `">=2.0.0-beta.0 <2.0.0-beta-||>=2.0.0 <3.0.0-0"`, `false` and `true`
+
+#### Scenario: Whitespace and a prefix before a wildcard version are left out
+
+- **WHEN** `new Range(">= 2.0.0-beta.* < 3").range`, `new Range("v2.0.0-beta.*").range` and `new Range("^ v2.0.0-*").range` are evaluated in this order
+- **THEN** they give `">=2.0.0-beta.0 <3.0.0-0"`, `">=2.0.0-beta.0 <2.0.0-beta-"` and `">=2.0.0-0 <3.0.0-0"`
+
+#### Scenario: A loose wildcard version may have zeros before its numbers
+
+- **WHEN** `new Range("02.0.0-rc.01.*", true).range`, `new Range("02.0.0-rc.01.*")` and `new Range("2.0.0beta.*", true)` are evaluated in this order
+- **THEN** they give `">=2.0.0-rc.1.0 <2.0.0-rc.2"`, a thrown `TypeError` with the message `"Invalid comparator: 02.0.0-rc.01."` and a thrown `TypeError` with the message `"Invalid SemVer Range: 2.0.0beta.*"`
+
+#### Scenario: A wildcard elsewhere in a version does not stand for prereleases
+
+- **WHEN** `new Range("2.0-beta.*")`, `new Range("2.0.0-*.1")` and `new Range("2.0.0-beta.* - 2.0.0")` are evaluated in this order
+- **THEN** they give a thrown `TypeError` with the message `"Invalid comparator: 2.0-beta."`, a thrown `TypeError` with the message `"Invalid comparator: 2.0.0-.1"` and a thrown `TypeError` with the message `"Invalid comparator: -"`
+
+#### Scenario: The bounds of a wildcard are the same with every prerelease admitted
+
+- **WHEN** after `const options = { includePrerelease: true };`, `new Range("2.0.0-beta.*", options).range`, `new Range("^2.0.0-beta.*", options).range`, `new Range(">2.0.0-*", options).range` and `new Range(">=2.0.0-beta.*", options).test("2.1.0-alpha.1")` are evaluated in this order
+- **THEN** they give `">=2.0.0-beta.0 <2.0.0-beta-"`, `">=2.0.0-beta.0 <3.0.0-0"`, `">=2.0.0"` and `true`
+
+#### Scenario: The functions on ranges read a wildcard
+
+- **WHEN** after `const versions = ["2.0.0-alpha.7", "2.0.0-beta.2", "2.0.0-beta.10", "2.0.0-rc.1"];`, `maxSatisfying(versions, "2.0.0-beta.*")`, `minVersion("2.0.0-beta.*").version`, `subset("2.0.0-beta.*", "2.0.0-*")`, `intersects("2.0.0-beta.*", "2.0.0-rc.*")` and `gtr("2.0.0-rc.1", "2.0.0-beta.*")` are evaluated in this order
+- **THEN** they give `"2.0.0-beta.10"`, `"2.0.0-beta.0"`, `true`, `false` and `true`
+
 ### Requirement: Sets that admit nothing or everything are simplified
 
 In a set, a comparator `>=0.0.0`, or `>=0.0.0-0` with `includePrerelease`, is any version; comparators with the same `value` are kept once, at the place of the first; a comparator of any version is dropped when the set has others; and a set that holds `<0.0.0-0`, once each of its texts has been read, is that comparator alone. In a range of more than one set, the sets whose first comparator is `<0.0.0-0` are dropped, except that the first set is kept when all are; and when one of the sets left is the single comparator of any version, the range is that set alone.
@@ -556,7 +635,7 @@ In a set, a comparator `>=0.0.0`, or `>=0.0.0-0` with `includePrerelease`, is an
 
 ### Requirement: A range is made from a range or a comparator, and its sets are cached
 
-`new Range(range, options)` with a `Range` returns it when its `loose`, `includePrerelease` and `ignoreCase` equal the three flags of the options, and otherwise reads its `raw` with the options. With a `Comparator` it makes a range whose `raw` is the `value` of the comparator and whose `set` is `[[comparator]]`; that range has no `options`, `loose`, `includePrerelease` or `ignoreCase`, and its `test` of a version with a prerelease throws a `TypeError`, as reading `includePrerelease` of `undefined` throws. The sets read from a part of a text are kept in a cache of the 1000 parts, each with the three flags, read last, so that two ranges with the same part and the same flags share the same array of comparators.
+`new Range(range, options)` with a `Range` returns it when its `loose`, `includePrerelease`, `ignoreCase` and `includeBuild` equal the four flags of the options, and otherwise reads its `raw` with the options. With a `Comparator` it makes a range whose `raw` is the `value` of the comparator and whose `set` is `[[comparator]]`; that range has no `options`, `loose`, `includePrerelease`, `ignoreCase` or `includeBuild`, and its `test` of a version with a prerelease throws a `TypeError`, as reading `includePrerelease` of `undefined` throws. The sets read from a part of a text are kept in a cache of the 1000 parts, each with the four flags, read last, so that two ranges with the same part and the same flags share the same array of comparators.
 
 #### Scenario: A range or a comparator becomes a range
 
@@ -572,6 +651,11 @@ In a set, a comparator `>=0.0.0`, or `>=0.0.0-0` with `includePrerelease`, is an
 
 - **WHEN** after `const options = { ignoreCase: true }; const r = new Range("1.2.3-RC", options);`, `new Range("1.2.3-RC").set[0] === r.set[0]`, `new Range(r, options) === r`, `new Range(new Range("1.2.3-RC"), options).test("1.2.3-rc")` and `new Range(r).test("1.2.3-rc")` are evaluated in this order
 - **THEN** they give `false`, `true`, `true` and `false`
+
+#### Scenario: Ranges with and without build metadata do not share their sets
+
+- **WHEN** after `const options = { includeBuild: true }; const r = new Range("1.2.3+7", options);`, `new Range("1.2.3+7").set[0] === r.set[0]`, `new Range(r, options) === r`, `new Range(new Range("1.2.3+7"), options).range` and `new Range(r).range` are evaluated in this order
+- **THEN** they give `false`, `true`, `"1.2.3+7"` and `"1.2.3"`
 
 ### Requirement: Two comparators intersect
 
@@ -941,3 +1025,57 @@ With the option `ignoreCase`, the identifiers of a prerelease and of build metad
 
 - **WHEN** after `const options = { ignoreCase: true };`, `intersects("<=1.0.0-RC", ">=1.0.0-rc", options)`, `intersects("<=1.0.0-RC", ">=1.0.0-rc")`, `subset("1.0.0-RC", ">=1.0.0-rc", options)` and `subset("1.0.0-RC", ">=1.0.0-rc")` are evaluated in this order
 - **THEN** they give `true`, `false`, `true` and `false`
+
+### Requirement: Build metadata counts when it is asked for
+
+With the option `includeBuild`, build metadata is a part of each version that is read with the options, and the requirements above hold with these differences. A `SemVer` and a `Range` have `includeBuild`, the flag as a boolean. The `version` of a `SemVer` goes on with `+` and its build identifiers joined by `.` when it has any. `v.compare(other)`, when `compareMain` and `comparePre` give `0`, returns `v.compareBuild(other)`, so a version without build metadata is lower than the same version with it, and each function that is given the options compares so. `inc` removes the build metadata of the version, and so does `truncate` to `major`, `minor` or `patch`. The version of a comparator is read with the flags `loose` and `includeBuild` of its options, so `operator`, `semver` and `value` name one build. A range does not lose its build metadata: a comparator without `~`, `^` or an x part keeps it, a tilde range and a caret range keep it in the lower bound, and a partial version with a missing or x part loses it. In a hyphen range the bound of a version with build metadata is `>=` or `<=` followed by that version, with `includePrerelease` too. So `1.4.0` admits `1.4.0` and not `1.4.0+7`, while `>=1.4.0` and `^1.4.0` admit both. For a comparator `>`, `minVersion` takes its version with the identifier `0` added to its build metadata.
+
+#### Scenario: A version keeps its build metadata in its text
+
+- **WHEN** after `const options = { includeBuild: true };`, `new SemVer("1.4.0-rc.1+7.a", options).version`, `new SemVer("1.4.0+7", options).includeBuild`, `valid("v1.4.0+7", options)`, `clean(" =1.4.0+7 ", options)` and `valid("1.4.0", options)` are evaluated in this order
+- **THEN** they give `"1.4.0-rc.1+7.a"`, `true`, `"1.4.0+7"`, `"1.4.0+7"` and `"1.4.0"`
+
+#### Scenario: Versions that differ in build metadata only are ordered by it
+
+- **WHEN** after `const options = { includeBuild: true };`, `compare("1.4.0+7", "1.4.0+12", options)`, `compare("1.4.0", "1.4.0+1", options)`, `compare("1.4.1", "1.4.0+9", options)`, `compare("1.4.0-rc+2", "1.4.0-rc+1", options)`, `eq("1.4.0+7", "1.4.0+8", options)` and `eq("1.4.0+7", "1.4.0+8")` are evaluated in this order
+- **THEN** they give `-1`, `-1`, `1`, `1`, `false` and `true`
+
+#### Scenario: An increment and a truncation drop the build metadata
+
+- **WHEN** after `const options = { includeBuild: true };`, `inc("1.4.0+7", "patch", options)`, `inc("1.4.0+7", "prerelease", options, "rc")`, `new SemVer("1.4.0+7", options).inc("minor").raw`, `truncate("1.4.2+7", "minor", options)` and `truncate("1.4.2+7", "prerelease", options)` are evaluated in this order
+- **THEN** they give `"1.4.1"`, `"1.4.1-rc.0"`, `"1.5.0"`, `"1.4.0"` and `"1.4.2+7"`
+
+#### Scenario: A comparator names one build
+
+- **WHEN** after `const c = new Comparator(">=1.4.0+7", { includeBuild: true });`, `c.value`, `c.test("1.4.0+6")`, `c.test("1.4.0+8")`, `c.test("1.4.0")`, `c.test("1.4.1")` and `new Comparator("=1.4.0+7").value` are evaluated in this order
+- **THEN** they give `">=1.4.0+7"`, `false`, `true`, `false`, `true` and `"1.4.0"`
+
+#### Scenario: A range admits builds by their order
+
+- **WHEN** after `const options = { includeBuild: true }; const r = new Range("1.4.0+7", options);`, `r.range`, `r.test("1.4.0+7")`, `r.test("1.4.0+8")`, `satisfies("1.4.0+8", "1.4.0+7")`, `satisfies("1.4.0+7", "1.4.0", options)`, `satisfies("1.4.0+7", "^1.4.0", options)` and `satisfies("1.4.0+7", "<=1.4.0", options)` are evaluated in this order
+- **THEN** they give `"1.4.0+7"`, `true`, `false`, `true`, `false`, `true` and `false`
+
+#### Scenario: A caret and a tilde start at a build
+
+- **WHEN** after `const options = { includeBuild: true };`, `new Range("^1.4.0+7", options).range`, `new Range("~1.4.0-rc.1+7", options).range`, `new Range("^0.0.3+7", options).range` and `new Range("1.4.x+7", options).range` are evaluated in this order
+- **THEN** they give `">=1.4.0+7 <2.0.0-0"`, `">=1.4.0-rc.1+7 <1.5.0-0"`, `">=0.0.3+7 <0.0.4-0"` and `">=1.4.0 <1.5.0-0"`
+
+#### Scenario: A hyphen range starts and ends at a build
+
+- **WHEN** after `const options = { includeBuild: true };`, `new Range("1.4.0+7 - 1.5.0+2", options).range`, `new Range("1.4.0 - 1.5.0-rc+2", options).range`, `new Range("1.4.0+7 - 1.5.0+2", { includeBuild: true, includePrerelease: true }).range` and `new Range("1.4.0+7 - 1.5.0+2").range` are evaluated in this order
+- **THEN** they give `">=1.4.0+7 <=1.5.0+2"`, `">=1.4.0 <=1.5.0-rc+2"`, `">=1.4.0+7 <=1.5.0+2"` and `">=1.4.0 <=1.5.0"`
+
+#### Scenario: The highest and the lowest build are found
+
+- **WHEN** after `const options = { includeBuild: true }; const versions = ["1.4.0+7", "1.4.0+12", "1.4.0"];`, `maxSatisfying(versions, "1.4.x", options)`, `minSatisfying(versions, "1.4.x", options)`, `maxSatisfying(versions, "<1.4.0+12", options)` and `maxSatisfying(versions, "1.4.x")` are evaluated in this order
+- **THEN** they give `"1.4.0+12"`, `"1.4.0"`, `"1.4.0+7"` and `"1.4.0+7"`
+
+#### Scenario: The lowest version above a build is found
+
+- **WHEN** after `const options = { includeBuild: true };`, `minVersion(">=1.4.0+7", options).version`, `minVersion(">1.4.0+7", options).version`, `minVersion(">1.4.0", options).version`, `minVersion(">1.4.0-rc", options).version` and `minVersion(">1.4.0+7").version` are evaluated in this order
+- **THEN** they give `"1.4.0+7"`, `"1.4.0+7.0"`, `"1.4.0+0"`, `"1.4.0-rc+0"` and `"1.4.1"`
+
+#### Scenario: Ranges of builds are compared with a version and with each other
+
+- **WHEN** after `const options = { includeBuild: true };`, `gtr("1.4.0+8", "1.4.0+7", options)`, `gtr("1.4.0+8", "1.4.0+7")`, `ltr("1.4.0+6", ">=1.4.0+7", options)`, `subset(">=1.4.0+7", ">=1.4.0+5", options)`, `subset(">=1.4.0+5", ">=1.4.0+7", options)` and `intersects("1.4.0+7", ">=1.4.0+8", options)` are evaluated in this order
+- **THEN** they give `true`, `false`, `true`, `true`, `false` and `false`
