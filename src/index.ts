@@ -39,5 +39,5 @@ export { excludeAffected } from "semver/ranges/exclude-affected";
 export { subset } from "semver/ranges/subset";
 export { SemVer } from "semver/classes/semver";
 export { re, src, t as tokens } from "semver/internal/re";
-export { SEMVER_SPEC_VERSION, RELEASE_TYPES } from "semver/internal/constants";
+export { SEMVER_SPEC_VERSION, RELEASE_TYPES, RANGE_OPERATORS } from "semver/internal/constants";
 export { compareIdentifiers, rcompareIdentifiers } from "semver/internal/identifiers";
