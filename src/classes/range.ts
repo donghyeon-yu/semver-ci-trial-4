@@ -1,5 +1,6 @@
 import { Comparator } from "semver/classes/comparator";
 import { SemVer } from "semver/classes/semver";
+import { compare } from "semver/functions/compare";
 import { FLAG_IGNORE_CASE, FLAG_INCLUDE_PRERELEASE, FLAG_LOOSE } from "semver/internal/constants";
 import { LRUCache } from "semver/internal/lrucache";
 import { parseOptions } from "semver/internal/parse-options";
@@ -49,7 +50,7 @@ export class Range {
 
     this.set = this.raw
       .split("||")
-      .map((r) => this.parseRange(r.trim()))
+      .flatMap((r) => this.parsePart(r.trim()))
       .filter((c) => c.length);
 
     if (!this.set.length) {
@@ -99,6 +100,36 @@ export class Range {
 
   toString() {
     return this.range;
+  }
+
+  parsePart(part: string) {
+    const exclusions: string[] = [];
+    const rest = part
+      .replace(BUILDSTRIPRE, "")
+      .replace(
+        re[this.options.loose ? t.EXCLUSIONLOOSE : t.EXCLUSION],
+        (exclusion: string, M: string, m: string, p: string, pr: string) => {
+          if (invalidXRangeOrder(M, m, p)) {
+            return exclusion;
+          }
+          const partial = [M, m, p].filter((id) => id !== undefined).join(".");
+          exclusions.push(pr ? `${partial}-${pr}` : partial);
+          return "";
+        }
+      );
+
+    if (!exclusions.length) {
+      return [this.parseRange(part)];
+    }
+
+    let sets = [this.parseRange(rest.trim())];
+    for (const excluded of exclusions) {
+      const sides = [this.parseRange(`<${excluded}`), this.parseRange(`>${excluded}`)];
+      sets = sets
+        .flatMap((set) => sides.map((side) => tightenSet([...set, ...side])))
+        .filter((set) => set.length);
+    }
+    return sets.length ? sets : [this.parseRange("<0.0.0-0")];
   }
 
   parseRange(range: string) {
@@ -205,6 +236,39 @@ const BUILDSTRIPRE = new RegExp(src[t.BUILD], "g");
 const isNullSet = (c: Comparator) => c.value === "<0.0.0-0";
 
 const isAny = (c: Comparator) => c.value === "";
+
+const tightestBound = (comparators: Comparator[], direction: "<" | ">") => {
+  let tightest: Comparator | undefined;
+  for (const c of comparators.filter(({ operator }) => operator.startsWith(direction))) {
+    const order = tightest ? compare(c.semver, tightest.semver, c.options) : 0;
+    const isTighter = direction === ">" ? order > 0 : order < 0;
+    if (!tightest || isTighter || (order === 0 && c.operator === direction)) {
+      tightest = c;
+    }
+  }
+  return tightest;
+};
+
+const tightenSet = (comparators: Comparator[]) => {
+  const exact = comparators.find((c) => c.operator === "" && !isAny(c));
+  if (exact) {
+    return comparators.every((c) => c.test(exact.semver)) ? [exact] : [];
+  }
+
+  const lower = tightestBound(comparators, ">");
+  const upper = tightestBound(comparators, "<");
+  if (upper && isNullSet(upper)) {
+    return [];
+  }
+  if (lower && upper) {
+    const order = compare(lower.semver, upper.semver, lower.options);
+    const admitsOneVersion = lower.operator === ">=" && upper.operator === "<=";
+    if (order > 0 || (order === 0 && !admitsOneVersion)) {
+      return [];
+    }
+  }
+  return [lower, upper].filter((c) => c !== undefined);
+};
 
 const isSatisfiable = (comparators: Comparator[], options?: OptionsOrLoose) => {
   let result = true;

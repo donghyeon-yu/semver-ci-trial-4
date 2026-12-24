@@ -38,6 +38,8 @@ export const WHITESPACE_CHARACTERS = [
 
 export const RELEASE_TYPES = ["major", "premajor", "minor", "preminor", "patch", "prepatch", "prerelease"];
 
+export const RANGE_OPERATORS = ["=", "!=", "<", "<=", ">", ">=", "~", "^"];
+
 export const FLAG_INCLUDE_PRERELEASE = 0b001;
 
 export const FLAG_LOOSE = 0b010;

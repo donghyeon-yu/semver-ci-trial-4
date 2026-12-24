@@ -71,6 +71,9 @@ test("A range admits a version in another case", () => {
   assert.equal(satisfies("1.0.0-BETA.2", ">=1.0.0-beta.1 <1.0.0"), false);
   assert.equal(satisfies("1.0.0-rc.1", "1.0.0-RC.1", options), true);
   assert.equal(satisfies("1.0.0-Alpha", "^1.0.0-beta", options), false);
+  assert.equal(satisfies("1.0.0-rc", ">=1.0.0-beta !=1.0.0-RC", options), false);
+  assert.equal(new Range(">=1.0.0-beta !=1.0.0-RC", options).range, ">=1.0.0-beta <1.0.0-RC||>1.0.0-RC");
+  assert.equal(new Range("<=1.0.0-rc !=1.0.0-RC", options).range, "<1.0.0-RC");
 });
 
 test("The highest and the lowest version are found in any case", () => {
