@@ -168,3 +168,15 @@ createToken("STAR", "(<|>)?=?\\s*\\*");
 createToken("GTE0", "^\\s*>=\\s*0\\.0\\.0\\s*$");
 
 createToken("GTE0PRE", "^\\s*>=\\s*0\\.0\\.0-0\\s*$");
+
+const ANYOPERATOR = `((?:<|>)?=?|${src[t.LONETILDE]}|${src[t.LONECARET]})`;
+
+createToken(
+  "PRERELEASEWILDCARD",
+  `^${ANYOPERATOR}[v=\\s]*(${src[t.MAINVERSION]})-((?:${src[t.PRERELEASEIDENTIFIER]}\\.)*)\\*$`
+);
+
+createToken(
+  "PRERELEASEWILDCARDLOOSE",
+  `^${ANYOPERATOR}[v=\\s]*(${src[t.MAINVERSIONLOOSE]})-((?:${src[t.PRERELEASEIDENTIFIERLOOSE]}\\.)*)\\*$`
+);
