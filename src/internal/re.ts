@@ -172,3 +172,7 @@ createToken("GTE0PRE", "^\\s*>=\\s*0\\.0\\.0-0\\s*$");
 createToken("EXCLUSION", `(?:^|\\s)!=${src[t.XRANGEPLAIN]}(?=\\s|$)`, true);
 
 createToken("EXCLUSIONLOOSE", `(?:^|\\s)!=${src[t.XRANGEPLAINLOOSE]}(?=\\s|$)`, true);
+
+createToken("COMMA", "([^\\s,])\\s*,\\s*(?=[^\\s,])", true);
+
+export const commaReplace = "$1 ";
