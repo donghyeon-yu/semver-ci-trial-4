@@ -1,6 +1,6 @@
 import { Comparator } from "semver/classes/comparator";
 import { SemVer } from "semver/classes/semver";
-import { FLAG_INCLUDE_PRERELEASE, FLAG_LOOSE } from "semver/internal/constants";
+import { FLAG_IGNORE_CASE, FLAG_INCLUDE_PRERELEASE, FLAG_LOOSE } from "semver/internal/constants";
 import { LRUCache } from "semver/internal/lrucache";
 import { parseOptions } from "semver/internal/parse-options";
 import type { Options, OptionsOrLoose } from "semver/internal/parse-options";
@@ -13,6 +13,7 @@ export class Range {
   declare options: Options;
   declare loose: boolean;
   declare includePrerelease: boolean;
+  declare ignoreCase: boolean;
   declare raw: string;
   declare set: Comparator[][];
   declare formatted: string | undefined;
@@ -23,7 +24,8 @@ export class Range {
     if (range instanceof Range) {
       if (
         range.loose === !!parsedOptions.loose &&
-        range.includePrerelease === !!parsedOptions.includePrerelease
+        range.includePrerelease === !!parsedOptions.includePrerelease &&
+        range.ignoreCase === !!parsedOptions.ignoreCase
       ) {
         return range;
       } else {
@@ -41,6 +43,7 @@ export class Range {
     this.options = parsedOptions;
     this.loose = !!parsedOptions.loose;
     this.includePrerelease = !!parsedOptions.includePrerelease;
+    this.ignoreCase = !!parsedOptions.ignoreCase;
 
     this.raw = range.trim().replace(SPACE_CHARACTERS, " ");
 
@@ -102,7 +105,9 @@ export class Range {
     range = range.replace(BUILDSTRIPRE, "");
 
     const memoOpts =
-      (this.options.includePrerelease ? FLAG_INCLUDE_PRERELEASE : 0) | (this.options.loose ? FLAG_LOOSE : 0);
+      (this.options.includePrerelease ? FLAG_INCLUDE_PRERELEASE : 0) |
+      (this.options.loose ? FLAG_LOOSE : 0) |
+      (this.options.ignoreCase ? FLAG_IGNORE_CASE : 0);
     const memoKey = memoOpts + ":" + range;
     const cached = cache.get(memoKey);
     if (cached) {

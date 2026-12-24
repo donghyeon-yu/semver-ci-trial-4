@@ -41,3 +41,5 @@ export const RELEASE_TYPES = ["major", "premajor", "minor", "preminor", "patch",
 export const FLAG_INCLUDE_PRERELEASE = 0b001;
 
 export const FLAG_LOOSE = 0b010;
+
+export const FLAG_IGNORE_CASE = 0b100;
