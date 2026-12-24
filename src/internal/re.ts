@@ -169,6 +169,10 @@ createToken("GTE0", "^\\s*>=\\s*0\\.0\\.0\\s*$");
 
 createToken("GTE0PRE", "^\\s*>=\\s*0\\.0\\.0-0\\s*$");
 
+createToken("EXCLUSION", `(?:^|\\s)!=${src[t.XRANGEPLAIN]}(?=\\s|$)`, true);
+
+createToken("EXCLUSIONLOOSE", `(?:^|\\s)!=${src[t.XRANGEPLAINLOOSE]}(?=\\s|$)`, true);
+
 const ANYOPERATOR = `((?:<|>)?=?|${src[t.LONETILDE]}|${src[t.LONECARET]})`;
 
 createToken(
