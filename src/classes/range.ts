@@ -302,11 +302,52 @@ const parseComparator = (comp: string, options: Options) => {
   if (!options.includeBuild) {
     comp = comp.replace(re[t.BUILD], "");
   }
+  comp = replacePrereleaseWildcard(comp, options);
   comp = replaceCarets(comp, options);
   comp = replaceTildes(comp, options);
   comp = replaceXRanges(comp, options);
   comp = replaceStars(comp);
   return comp;
+};
+
+const isNumericIdentifier = (identifier: string) => /^\d+$/.test(identifier);
+
+const firstIdentifierAfter = (identifier: string) =>
+  isNumericIdentifier(identifier) ? String(BigInt(identifier) + 1n) : `${identifier}-`;
+
+const firstVersionPastWildcard = (release: string, beginning: string) => {
+  if (beginning === "") {
+    return release;
+  }
+  const identifiers = beginning.slice(0, -1).split(".");
+  const last = identifiers.pop();
+  return `${release}-${[...identifiers, firstIdentifierAfter(last)].join(".")}`;
+};
+
+const replacePrereleaseWildcard = (comp: string, options: Options) => {
+  const wildcard = comp
+    .replace(re[t.BUILD], "")
+    .match(options.loose ? re[t.PRERELEASEWILDCARDLOOSE] : re[t.PRERELEASEWILDCARD]);
+  if (!wildcard) {
+    return comp;
+  }
+  const operator = wildcard[1];
+  const release = wildcard[2];
+  const beginning = wildcard[6];
+  const lowest = `${release}-${beginning}0`;
+  const firstPast = firstVersionPastWildcard(release, beginning);
+
+  switch (operator) {
+    case "":
+    case "=":
+      return `>=${lowest} <${firstPast}`;
+    case ">":
+      return `>=${firstPast}`;
+    case "<=":
+      return `<${firstPast}`;
+    default:
+      return `${operator}${lowest}`;
+  }
 };
 
 const isX = (id: string | undefined) => !id || id.toLowerCase() === "x" || id === "*";
