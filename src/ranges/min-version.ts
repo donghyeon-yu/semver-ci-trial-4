@@ -5,6 +5,7 @@ import type { OptionsOrLoose } from "semver/internal/parse-options";
 
 export const minVersion = (range: Range | string, loose?: OptionsOrLoose) => {
   range = new Range(range, loose);
+  const { ignoreCase } = range;
 
   let minver = new SemVer("0.0.0");
   if (range.test(minver)) {
@@ -33,7 +34,7 @@ export const minVersion = (range: Range | string, loose?: OptionsOrLoose) => {
           compver.raw = compver.format();
         case "":
         case ">=":
-          if (!setMin || gt(compver, setMin)) {
+          if (!setMin || gt(compver, setMin, { ignoreCase })) {
             setMin = compver;
           }
           break;
@@ -44,7 +45,7 @@ export const minVersion = (range: Range | string, loose?: OptionsOrLoose) => {
           throw new Error(`Unexpected operation: ${comparator.operator}`);
       }
     });
-    if (setMin && (!minver || gt(minver, setMin))) {
+    if (setMin && (!minver || gt(minver, setMin, { ignoreCase }))) {
       minver = setMin;
     }
   }
