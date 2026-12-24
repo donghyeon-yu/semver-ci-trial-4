@@ -23,6 +23,17 @@ const isPrereleaseIdentifier = (prerelease: Identifier[], identifier: string) =>
   return true;
 };
 
+const baseOf = (identifierBase?: IdentifierBase) => {
+  if (identifierBase === undefined || identifierBase === false) {
+    return 0;
+  }
+  const base = Number(identifierBase);
+  if (!/^[0-9]+$/.test(String(identifierBase)) || base >= MAX_SAFE_INTEGER) {
+    throw new Error(`invalid identifier base: ${identifierBase}`);
+  }
+  return base;
+};
+
 export class SemVer {
   declare options: Options;
   declare loose: boolean;
@@ -217,6 +228,7 @@ export class SemVer {
           throw new Error(`invalid identifier: ${identifier}`);
         }
       }
+      baseOf(identifierBase);
     }
 
     switch (release) {
@@ -273,7 +285,7 @@ export class SemVer {
         this.prerelease = [];
         break;
       case "pre": {
-        const base = Number(identifierBase) ? 1 : 0;
+        const base = baseOf(identifierBase);
 
         if (this.prerelease.length === 0) {
           this.prerelease = [base];
@@ -282,7 +294,7 @@ export class SemVer {
           while (--i >= 0) {
             const item = this.prerelease[i];
             if (typeof item === "number") {
-              this.prerelease[i] = item + 1;
+              this.prerelease[i] = Math.max(item + 1, base);
               i = -2;
             }
           }
