@@ -10,6 +10,7 @@ import { inc } from "semver/functions/inc";
 import { satisfies } from "semver/functions/satisfies";
 import { truncate } from "semver/functions/truncate";
 import { valid } from "semver/functions/valid";
+import { excludeAffected } from "semver/ranges/exclude-affected";
 import { gtr } from "semver/ranges/gtr";
 import { intersects } from "semver/ranges/intersects";
 import { ltr } from "semver/ranges/ltr";
@@ -70,6 +71,8 @@ test("A range admits builds by their order", () => {
   assert.deepEqual(new Range("1.4.0+7 !=1.4.0+7 || 1.4.0+8 !=1.4.0+7", options).range, "1.4.0+8");
   assert.deepEqual(new Range("!=1.4+7", options).range, "<1.4.0-0||>=1.5.0");
   assert.deepEqual(new Range("!=1.4.x+7", options).range, "<1.4.0-0||>=1.5.0");
+  assert.deepEqual(new Range(">= 1.4.0+7, < 1.5.0+2", options).range, ">=1.4.0+7 <1.5.0+2");
+  assert.deepEqual(excludeAffected(["1.4.0+7", "1.4.0+8"], "^1.4.0", "1.4.0+7", options), "^1.4.0 !=1.4.0+7");
 });
 
 test("A caret and a tilde start at a build", () => {
