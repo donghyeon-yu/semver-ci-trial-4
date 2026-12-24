@@ -4,7 +4,7 @@ import { FLAG_INCLUDE_PRERELEASE, FLAG_LOOSE } from "semver/internal/constants";
 import { LRUCache } from "semver/internal/lrucache";
 import { parseOptions } from "semver/internal/parse-options";
 import type { Options, OptionsOrLoose } from "semver/internal/parse-options";
-import { caretTrimReplace, safeRe as re, src, t, tildeTrimReplace } from "semver/internal/re";
+import { caretTrimReplace, commaReplace, safeRe as re, src, t, tildeTrimReplace } from "semver/internal/re";
 import { trimComparatorWhitespace } from "semver/internal/trim-comparator-whitespace";
 
 const SPACE_CHARACTERS = /\s+/g;
@@ -99,6 +99,8 @@ export class Range {
   }
 
   parsePart(part: string) {
+    part = part.replace(re[t.COMMA], commaReplace);
+
     const exclusions: string[] = [];
     const rest = part
       .replace(BUILDSTRIPRE, "")
