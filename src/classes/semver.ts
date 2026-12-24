@@ -16,6 +16,7 @@ export class SemVer {
   declare loose: boolean;
   declare includePrerelease: boolean;
   declare ignoreCase: boolean;
+  declare includeBuild: boolean;
   declare raw: string;
   declare major: number;
   declare minor: number;
@@ -31,9 +32,12 @@ export class SemVer {
       if (
         version.loose === !!parsedOptions.loose &&
         version.includePrerelease === !!parsedOptions.includePrerelease &&
-        version.ignoreCase === !!parsedOptions.ignoreCase
+        version.ignoreCase === !!parsedOptions.ignoreCase &&
+        version.includeBuild === !!parsedOptions.includeBuild
       ) {
         return version;
+      } else if (parsedOptions.includeBuild && !version.includeBuild) {
+        version = version.version + version.buildSuffix();
       } else {
         version = version.version;
       }
@@ -49,6 +53,7 @@ export class SemVer {
     this.loose = !!parsedOptions.loose;
     this.includePrerelease = !!parsedOptions.includePrerelease;
     this.ignoreCase = !!parsedOptions.ignoreCase;
+    this.includeBuild = !!parsedOptions.includeBuild;
 
     const m = version.trim().match(parsedOptions.loose ? re[t.LOOSE] : re[t.FULL]);
 
@@ -97,7 +102,14 @@ export class SemVer {
     if (this.prerelease.length) {
       this.version += `-${this.prerelease.join(".")}`;
     }
+    if (this.includeBuild) {
+      this.version += this.buildSuffix();
+    }
     return this.version;
+  }
+
+  buildSuffix() {
+    return this.build.length ? `+${this.build.join(".")}` : "";
   }
 
   toString() {
@@ -112,11 +124,11 @@ export class SemVer {
       other = new SemVer(other, this.options);
     }
 
-    if (other.version === this.version) {
+    if (other.version === this.version && !this.includeBuild) {
       return 0;
     }
 
-    return this.compareMain(other) || this.comparePre(other);
+    return this.compareMain(other) || this.comparePre(other) || (this.includeBuild ? this.compareBuild(other) : 0);
   }
 
   compareMain(other: SemVer | string) {
@@ -230,10 +242,10 @@ export class SemVer {
       default:
         incrementRelease(this, release);
     }
-    this.raw = this.format();
-    if (this.build.length) {
-      this.raw += `+${this.build.join(".")}`;
+    if (this.includeBuild) {
+      this.build = [];
     }
+    this.raw = this.format() + this.buildSuffix();
     return this;
   }
 }
