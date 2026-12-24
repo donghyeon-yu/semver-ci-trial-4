@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { re, src, t } from "semver/internal/re";
+
+test("Tokens number the regular expressions", () => {
+  assert.deepEqual(t, { NUMERICIDENTIFIER: 0, NUMERICIDENTIFIERLOOSE: 1, NONNUMERICIDENTIFIER: 2, MAINVERSION: 3, MAINVERSIONLOOSE: 4, PRERELEASEIDENTIFIER: 5, PRERELEASEIDENTIFIERLOOSE: 6, PRERELEASE: 7, PRERELEASELOOSE: 8, BUILDIDENTIFIER: 9, BUILD: 10, FULLPLAIN: 11, FULL: 12, LOOSEPLAIN: 13, LOOSE: 14, GTLT: 15, XRANGEIDENTIFIERLOOSE: 16, XRANGEIDENTIFIER: 17, XRANGEPLAIN: 18, XRANGEPLAINLOOSE: 19, XRANGE: 20, XRANGELOOSE: 21, COERCEPLAIN: 22, COERCE: 23, COERCEFULL: 24, COERCERTL: 25, COERCERTLFULL: 26, LONETILDE: 27, TILDETRIM: 28, TILDE: 29, TILDELOOSE: 30, LONECARET: 31, CARETTRIM: 32, CARET: 33, CARETLOOSE: 34, COMPARATORLOOSE: 35, COMPARATOR: 36, COMPARATORTRIM: 37, HYPHENRANGE: 38, HYPHENRANGELOOSE: 39, STAR: 40, GTE0: 41, GTE0PRE: 42 });
+  assert.deepEqual([re.length, src.length], [43, 43]);
+});
+
+test("A version is matched and its parts captured", () => {
+  assert.deepEqual(re[t.FULL].exec("v1.2.3-beta.1+build.5").slice(1), ["1", "2", "3", "beta.1", "build.5"]);
+  assert.deepEqual(re[t.FULL].test("=1.2.3"), false);
+  assert.deepEqual(re[t.LOOSE].test("=1.2.3"), true);
+  assert.deepEqual(src[t.FULL] === re[t.FULL].source, true);
+  assert.deepEqual([re[t.COMPARATORTRIM].flags, re[t.FULL].flags], ["g", ""]);
+});

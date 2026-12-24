@@ -1,0 +1,29 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { SemVer } from "semver/classes/semver";
+
+test("A prerelease is added or raised", () => {
+  assert.deepEqual(new SemVer("1.2.3").inc("premajor").version, "2.0.0-0");
+  assert.deepEqual(new SemVer("1.2.3").inc("preminor").version, "1.3.0-0");
+  assert.deepEqual(new SemVer("1.2.3").inc("prepatch").version, "1.2.4-0");
+  assert.deepEqual(new SemVer("1.2.3").inc("prerelease").version, "1.2.4-0");
+  assert.deepEqual(new SemVer("1.2.4-0").inc("prerelease").version, "1.2.4-1");
+  assert.deepEqual(new SemVer("1.2.3-alpha").inc("prerelease").version, "1.2.3-alpha.0");
+  assert.deepEqual(new SemVer("1.2.3-alpha.1.beta").inc("prerelease").version, "1.2.3-alpha.2.beta");
+});
+
+test("A prerelease is named by an identifier", () => {
+  assert.deepEqual(new SemVer("1.2.3").inc("prerelease", "beta").version, "1.2.4-beta.0");
+  assert.deepEqual(new SemVer("1.2.4-beta.0").inc("prerelease", "beta").version, "1.2.4-beta.1");
+  assert.deepEqual(new SemVer("1.2.4-alpha.3").inc("prerelease", "beta").version, "1.2.4-beta.0");
+  assert.deepEqual(new SemVer("1.2.3").inc("premajor", "rc", "1").version, "2.0.0-rc.1");
+  assert.deepEqual(new SemVer("1.2.3").inc("prerelease", "dev", false).version, "1.2.4-dev");
+});
+
+test("A wrong identifier throws and changes nothing", () => {
+  const v = new SemVer("1.0.0");
+  assert.throws(() => v.inc("prerelease", "hot/mess"), { name: "Error", message: "invalid identifier: hot/mess" });
+  assert.deepEqual(v.version, "1.0.0");
+  assert.throws(() => new SemVer("1.2.3").inc("prerelease", "", false), { name: "Error", message: "invalid increment argument: identifier is empty" });
+  assert.throws(() => new SemVer("1.2.3-dev").inc("prerelease", "dev", false), { name: "Error", message: "invalid increment argument: identifier already exists" });
+});

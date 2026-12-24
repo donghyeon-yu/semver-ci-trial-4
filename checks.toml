@@ -1,0 +1,10 @@
+[build]
+image = "node@sha256:93330489917cc57bb5e8a42bed374e39b892d93bb7b8389b61e2a139f434016c"
+reads = ["package.json"]
+command = ["true"]
+
+[checks.test]
+command = ["node", "--import=./scripts/slow.ts", "--test", "--test-concurrency=4", "--test-reporter=tap"]
+slices = ["node", "scripts/slices.ts"]
+reads = ["package.json", "scripts/**", "src/**", "test/**"]
+tests = "typescript"

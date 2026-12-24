@@ -1,0 +1,17 @@
+{
+  "name": "semver",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./classes": "./src/classes/index.ts",
+    "./classes/*": "./src/classes/*.ts",
+    "./functions/*": "./src/functions/*.ts",
+    "./ranges/*": "./src/ranges/*.ts",
+    "./internal/*": "./src/internal/*.ts"
+  },
+  "scripts": {
+    "test": "node --import=./scripts/slow.ts --test --test-concurrency=4 --test-reporter=tap"
+  }
+}
