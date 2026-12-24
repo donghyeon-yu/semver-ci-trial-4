@@ -6,6 +6,7 @@ import { incrementRelease } from "semver/internal/increment-release";
 import { parseOptions } from "semver/internal/parse-options";
 import type { Options, OptionsOrLoose } from "semver/internal/parse-options";
 import { safeRe as re, t } from "semver/internal/re";
+import { readIdentifierBase } from "semver/internal/read-identifier-base";
 
 export type Identifier = string | number;
 
@@ -220,6 +221,7 @@ export class SemVer {
           throw new Error(`invalid identifier: ${identifier}`);
         }
       }
+      readIdentifierBase(identifierBase);
     }
 
     switch (release) {

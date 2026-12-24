@@ -1,6 +1,7 @@
 import type { Identifier, IdentifierBase, SemVer } from "semver/classes/semver";
 import { foldCase } from "semver/internal/fold-case";
 import { compareIdentifiers } from "semver/internal/identifiers";
+import { readIdentifierBase } from "semver/internal/read-identifier-base";
 
 const isPrereleaseIdentifier = (prerelease: Identifier[], identifier: string, ignoreCase: boolean) => {
   const identifiers = identifier.split(".");
@@ -18,7 +19,7 @@ const isPrereleaseIdentifier = (prerelease: Identifier[], identifier: string, ig
 };
 
 export const incrementPrerelease = (version: SemVer, identifier?: string, identifierBase?: IdentifierBase) => {
-  const base = Number(identifierBase) ? 1 : 0;
+  const base = readIdentifierBase(identifierBase);
   const { ignoreCase } = version;
 
   if (version.prerelease.length === 0) {
@@ -28,7 +29,7 @@ export const incrementPrerelease = (version: SemVer, identifier?: string, identi
     while (--i >= 0) {
       const item = version.prerelease[i];
       if (typeof item === "number") {
-        version.prerelease[i] = item + 1;
+        version.prerelease[i] = Math.max(item + 1, base);
         i = -2;
       }
     }

@@ -2,6 +2,7 @@ export { parse } from "semver/functions/parse";
 export { valid } from "semver/functions/valid";
 export { clean } from "semver/functions/clean";
 export { inc } from "semver/functions/inc";
+export { nextInChannel } from "semver/functions/next-in-channel";
 export { diff } from "semver/functions/diff";
 export { major } from "semver/functions/major";
 export { minor } from "semver/functions/minor";
