@@ -3,6 +3,8 @@ import { test } from "node:test";
 import { SemVer } from "semver/classes/semver";
 import { nextInChannel } from "semver/functions/next-in-channel";
 import { satisfies } from "semver/functions/satisfies";
+import { channelRange } from "semver/ranges/channel-range";
+import { newestInChannel } from "semver/ranges/newest-in-channel";
 
 test("The next number follows the highest one that is taken", () => {
   assert.deepEqual(nextInChannel(["2.0.0-beta.1", "2.0.0-beta.7", "2.0.0-beta.3"], "2.0.0-beta.1"), "2.0.0-beta.8");
@@ -38,4 +40,12 @@ test("A version without a channel has no next version", () => {
   assert.deepEqual(nextInChannel(["2.0.0-0"], "2.0.0-0"), null);
   assert.deepEqual(nextInChannel([], "blerg"), null);
   assert.deepEqual(nextInChannel(["=2.0.0-beta.1"], "=2.0.0-beta.1", true), "2.0.0-beta.2");
+});
+
+test("The next version is the newest of its channel", () => {
+  const versions = ["2.0.0-beta.3", "2.0.0-beta.7", "2.0.0-rc.1"];
+  const next = nextInChannel(versions, "2.0.0-beta.3");
+  assert.deepEqual(next, "2.0.0-beta.8");
+  assert.deepEqual(satisfies(next, channelRange("2.0.0-beta.3")), true);
+  assert.deepEqual(newestInChannel([...versions, next], "2.0.0-beta.3") === next, true);
 });
