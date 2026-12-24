@@ -49,7 +49,7 @@ export class Range {
 
     this.set = this.raw
       .split("||")
-      .map((r) => this.parseRange(r.trim()))
+      .flatMap((r) => this.parsePart(r.trim()))
       .filter((c) => c.length);
 
     if (!this.set.length) {
@@ -101,10 +101,36 @@ export class Range {
     return this.range;
   }
 
+  parsePart(part: string) {
+    const exclusions: string[] = [];
+    const rest = removeBuilds(part, this.options).replace(
+      re[this.options.loose ? t.EXCLUSIONLOOSE : t.EXCLUSION],
+      (exclusion: string, M: string, m: string, p: string, pr: string, b: string) => {
+        if (invalidXRangeOrder(M, m, p)) {
+          return exclusion;
+        }
+        const partial = [M, m, p].filter((id) => id !== undefined).join(".");
+        exclusions.push(`${partial}${pr ? `-${pr}` : ""}${b ? `+${b}` : ""}`);
+        return "";
+      }
+    );
+
+    if (!exclusions.length) {
+      return [this.parseRange(part)];
+    }
+
+    let sets = [this.parseRange(rest.trim())];
+    for (const excluded of exclusions) {
+      const sides = [this.parseRange(`<${excluded}`), this.parseRange(`>${excluded}`)];
+      sets = sets
+        .flatMap((set) => sides.map((side) => tightenSet([...set, ...side])))
+        .filter((set) => set.length);
+    }
+    return sets.length ? sets : [this.parseRange("<0.0.0-0")];
+  }
+
   parseRange(range: string) {
-    range = this.options.includeBuild
-      ? range.replace(BUILD_OF_A_SHORT_PARTIAL, "$1")
-      : range.replace(BUILDSTRIPRE, "");
+    range = removeBuilds(range, this.options);
 
     const memoOpts =
       (this.options.includePrerelease ? FLAG_INCLUDE_PRERELEASE : 0) |
@@ -205,13 +231,49 @@ const cache = new LRUCache<string, Comparator[]>();
 const BUILDSTRIPRE = new RegExp(src[t.BUILD], "g");
 
 const BUILD_OF_A_SHORT_PARTIAL = new RegExp(
-  `((?:^|\\s)[<>=~^v]*(?:${src[t.XRANGEIDENTIFIERLOOSE]})(?:\\.(?:${src[t.XRANGEIDENTIFIERLOOSE]}))?)${src[t.BUILD]}`,
+  `((?:^|\\s)[!<>=~^v]*(?:${src[t.XRANGEIDENTIFIERLOOSE]})(?:\\.(?:${src[t.XRANGEIDENTIFIERLOOSE]}))?)${src[t.BUILD]}`,
   "g"
 );
+
+const removeBuilds = (range: string, options: Options) =>
+  options.includeBuild ? range.replace(BUILD_OF_A_SHORT_PARTIAL, "$1") : range.replace(BUILDSTRIPRE, "");
 
 const isNullSet = (c: Comparator) => c.value === "<0.0.0-0";
 
 const isAny = (c: Comparator) => c.value === "";
+
+const tightestBound = (comparators: Comparator[], direction: "<" | ">") => {
+  let tightest: Comparator | undefined;
+  for (const c of comparators.filter(({ operator }) => operator.startsWith(direction))) {
+    const order = tightest ? c.semver.compare(tightest.semver) : 0;
+    const isTighter = direction === ">" ? order > 0 : order < 0;
+    if (!tightest || isTighter || (order === 0 && c.operator === direction)) {
+      tightest = c;
+    }
+  }
+  return tightest;
+};
+
+const tightenSet = (comparators: Comparator[]) => {
+  const exact = comparators.find((c) => c.operator === "" && !isAny(c));
+  if (exact) {
+    return comparators.every((c) => c.test(exact.semver)) ? [exact] : [];
+  }
+
+  const lower = tightestBound(comparators, ">");
+  const upper = tightestBound(comparators, "<");
+  if (upper && isNullSet(upper)) {
+    return [];
+  }
+  if (lower && upper) {
+    const order = lower.semver.compare(upper.semver);
+    const admitsOneVersion = lower.operator === ">=" && upper.operator === "<=";
+    if (order > 0 || (order === 0 && !admitsOneVersion)) {
+      return [];
+    }
+  }
+  return [lower, upper].filter((c) => c !== undefined);
+};
 
 const isSatisfiable = (comparators: Comparator[], options?: OptionsOrLoose) => {
   let result = true;
