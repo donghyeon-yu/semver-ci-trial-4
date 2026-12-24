@@ -57,7 +57,7 @@ export class Comparator {
     if (!m[2]) {
       this.semver = ANY;
     } else {
-      this.semver = new SemVer(m[2], this.options.loose);
+      this.semver = new SemVer(m[2], { loose: this.options.loose, includeBuild: this.options.includeBuild });
     }
   }
 

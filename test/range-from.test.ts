@@ -20,3 +20,12 @@ test("A range made from a comparator has no options", () => {
   assert.deepEqual(new Range(c).test("1.2.4"), true);
   assert.throws(() => new Range(c).test("1.2.4-1"), { name: "TypeError", message: "Cannot read properties of undefined (reading 'includePrerelease')" });
 });
+
+test("Ranges with and without build metadata do not share their sets", () => {
+  const options = { includeBuild: true };
+  const r = new Range("1.2.3+7", options);
+  assert.deepEqual(new Range("1.2.3+7").set[0] === r.set[0], false);
+  assert.deepEqual(new Range(r, options) === r, true);
+  assert.deepEqual(new Range(new Range("1.2.3+7"), options).range, "1.2.3+7");
+  assert.deepEqual(new Range(r).range, "1.2.3");
+});

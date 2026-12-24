@@ -61,9 +61,9 @@ export const outside = (version: SemVer | string, range: Range | string, hilo: s
       return false;
     }
 
-    if ((!low.operator || low.operator === comp) && ltefn(version, low.semver)) {
+    if ((!low.operator || low.operator === comp) && ltefn(version, low.semver, options)) {
       return false;
-    } else if (low.operator === ecomp && ltfn(version, low.semver)) {
+    } else if (low.operator === ecomp && ltfn(version, low.semver, options)) {
       return false;
     }
   }
